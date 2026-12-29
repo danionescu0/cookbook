@@ -162,8 +162,10 @@ export function RecipeDetailView({
         {t.detail.back}
       </Link>
 
-      <div className="mt-2 flex flex-wrap items-center gap-3">
-        <h1 className="font-serif text-3xl font-semibold text-ink sm:text-4xl">{recipe.title}</h1>
+      <div className="mt-2 flex flex-wrap items-center gap-3 print:mt-0">
+        <h1 className="font-serif text-3xl font-semibold text-ink sm:text-4xl print:text-xl">
+          {recipe.title}
+        </h1>
         {isAuthenticated && (
           <button
             type="button"
@@ -235,17 +237,22 @@ export function RecipeDetailView({
         <ImageSlider images={recipe.images} alt={recipe.title} />
       </div>
 
-      {recipe.description && <p className="mt-4 text-lg text-ink/80">{recipe.description}</p>}
+      {recipe.description && (
+        <p className="mt-4 text-lg text-ink/80 print:mt-1 print:text-sm">{recipe.description}</p>
+      )}
 
-      <div className="mt-8 grid gap-8 sm:grid-cols-[1fr_2fr]">
+      <div className="mt-8 grid gap-8 sm:grid-cols-[1fr_2fr] print:mt-3 print:gap-4">
         {recipe.ingredients.length > 0 && (
           <section aria-labelledby="ingredients-heading">
-            <h2 id="ingredients-heading" className="font-serif text-xl font-semibold text-ink">
+            <h2
+              id="ingredients-heading"
+              className="font-serif text-xl font-semibold text-ink print:text-base"
+            >
               {t.detail.ingredients}
             </h2>
             {portionsLabel !== null && (
-              <div className="mt-2 flex items-center gap-3">
-                <span className="text-sm text-ink/70">{portionsLabel}</span>
+              <div className="mt-2 flex items-center gap-3 print:mt-0.5">
+                <span className="text-sm text-ink/70 print:text-xs">{portionsLabel}</span>
                 <div className="flex items-center gap-1 print:hidden">
                   <button
                     type="button"
@@ -267,10 +274,13 @@ export function RecipeDetailView({
                 </div>
               </div>
             )}
-            <ul className="mt-3 space-y-2">
+            <ul className="mt-3 space-y-2 print:mt-1 print:space-y-0.5 print:text-sm">
               {ingredientLines.map((line, index) =>
                 line.type === "header" ? (
-                  <li key={index} className="mt-4 font-serif font-semibold text-ink first:mt-0">
+                  <li
+                    key={index}
+                    className="mt-4 font-serif font-semibold text-ink first:mt-0 print:mt-2"
+                  >
                     {line.text}
                   </li>
                 ) : (
@@ -291,18 +301,24 @@ export function RecipeDetailView({
 
         {recipe.steps.length > 0 && (
           <section aria-labelledby="steps-heading">
-            <h2 id="steps-heading" className="font-serif text-xl font-semibold text-ink">
+            <h2
+              id="steps-heading"
+              className="font-serif text-xl font-semibold text-ink print:text-base"
+            >
               {t.detail.steps}
             </h2>
-            <ol className="mt-3 space-y-4">
+            <ol className="mt-3 space-y-4 print:mt-1 print:space-y-1 print:text-sm">
               {stepLines.map((line, index) =>
                 line.type === "header" ? (
-                  <li key={index} className="mt-2 font-serif font-semibold text-ink first:mt-0">
+                  <li
+                    key={index}
+                    className="mt-2 font-serif font-semibold text-ink first:mt-0 print:mt-2"
+                  >
                     {line.text}
                   </li>
                 ) : (
                   <li key={index} className="flex gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-terracotta text-sm font-semibold text-white print:bg-transparent print:text-ink">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-terracotta text-sm font-semibold text-white print:h-5 print:w-5 print:bg-transparent print:text-xs print:text-ink">
                       {line.number}
                     </span>
                     <span className="text-ink/90">{line.text}</span>
@@ -317,12 +333,15 @@ export function RecipeDetailView({
       {recipe.tips.length > 0 && (
         <section
           aria-labelledby="tips-heading"
-          className="mt-8 rounded-lg bg-olive-light p-4 print:bg-transparent print:p-0"
+          className="mt-8 rounded-lg bg-olive-light p-4 print:mt-3 print:bg-transparent print:p-0"
         >
-          <h2 id="tips-heading" className="font-serif text-xl font-semibold text-ink">
+          <h2
+            id="tips-heading"
+            className="font-serif text-xl font-semibold text-ink print:text-base"
+          >
             {t.detail.tips}
           </h2>
-          <ul className="mt-3 space-y-2">
+          <ul className="mt-3 space-y-2 print:mt-1 print:space-y-0.5 print:text-sm">
             {recipe.tips.map((tip) => (
               <li key={tip} className="text-ink/90">
                 {tip}
@@ -351,8 +370,8 @@ export function RecipeDetailView({
           has no address bar, so this is the only way a reader gets back to the live, scalable
           version. Omitted for a private recipe: there's no public URL to point a QR code at. */}
       {isPublic && seo.canonical && (
-        <div className="mt-8 hidden items-center gap-3 border-t border-ink/20 pt-3 print:flex">
-          <QrCode value={seo.canonical} size={72} />
+        <div className="mt-3 hidden items-center gap-3 border-t border-ink/20 pt-2 print:flex">
+          <QrCode value={seo.canonical} size={56} />
           <div className="text-xs text-ink/70">
             <p>{t.detail.printUrlLabel}</p>
             <p className="break-all font-mono">{seo.canonical}</p>

@@ -91,22 +91,25 @@ export function NutritionPanel({ nutrition, portions }: NutritionPanelProps) {
   return (
     <section
       aria-labelledby="nutrition-heading"
-      className="mt-8 rounded-lg bg-cream-card p-5 ring-1 ring-black/5"
+      className="mt-8 rounded-lg bg-cream-card p-5 ring-1 ring-black/5 print:mt-3 print:p-2 print:ring-0"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="nutrition-heading" className="font-serif text-xl font-semibold text-ink">
+        <h2
+          id="nutrition-heading"
+          className="font-serif text-xl font-semibold text-ink print:text-base"
+        >
           {t.nutrition.heading}
         </h2>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 print:text-xs">
           {displayedServings && (
-            <span className="flex items-center gap-1.5 rounded-full bg-olive-light px-3 py-1 text-sm text-ink/80">
-              <ServingsIcon className="h-4 w-4 text-olive" />
+            <span className="flex items-center gap-1.5 rounded-full bg-olive-light px-3 py-1 text-sm text-ink/80 print:bg-transparent print:px-0 print:py-0">
+              <ServingsIcon className="h-4 w-4 text-olive print:hidden" />
               {t.nutrition.servesEstimate.replace("{count}", String(displayedServings))}
             </span>
           )}
           {scaledTotalGrams && (
-            <span className="flex items-center gap-1.5 rounded-full bg-olive-light px-3 py-1 text-sm text-ink/80">
-              <ScaleIcon className="h-4 w-4 text-olive" />
+            <span className="flex items-center gap-1.5 rounded-full bg-olive-light px-3 py-1 text-sm text-ink/80 print:bg-transparent print:px-0 print:py-0">
+              <ScaleIcon className="h-4 w-4 text-olive print:hidden" />
               {t.nutrition.totalWeight.replace("{amount}", formatWeight(scaledTotalGrams))}
             </span>
           )}
@@ -115,18 +118,20 @@ export function NutritionPanel({ nutrition, portions }: NutritionPanelProps) {
 
       <p className="mt-1 text-xs text-ink/50">
         <span>{isPerServing ? t.nutrition.perServing : t.nutrition.wholeRecipe}</span>
-        {" · "}
-        <span>{t.nutrition.estimateNote}</span>
+        <span className="print:hidden">
+          {" · "}
+          {t.nutrition.estimateNote}
+        </span>
       </p>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5 print:mt-2 print:gap-1">
         {tiles.map(({ Icon, value, unit, label }) => (
           <div
             key={label}
-            className="flex flex-col items-center gap-1 rounded-md bg-white/70 p-3 text-center ring-1 ring-black/5"
+            className="flex flex-col items-center gap-1 rounded-md bg-white/70 p-3 text-center ring-1 ring-black/5 print:gap-0 print:bg-transparent print:p-1 print:ring-0"
           >
-            <Icon className="h-6 w-6 text-terracotta" />
-            <span className="font-serif text-xl font-semibold text-ink">
+            <Icon className="h-6 w-6 text-terracotta print:hidden" />
+            <span className="font-serif text-xl font-semibold text-ink print:text-sm">
               {value}
               <span className="ml-0.5 text-xs font-normal text-ink/50">{unit}</span>
             </span>
@@ -137,17 +142,17 @@ export function NutritionPanel({ nutrition, portions }: NutritionPanelProps) {
 
       {showBatchTotal && (
         <>
-          <p className="mt-4 text-xs font-semibold text-ink/60">
+          <p className="mt-4 text-xs font-semibold text-ink/60 print:mt-2">
             {t.nutrition.totalForPortions.replace("{count}", String(portions))}
           </p>
-          <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-5">
+          <div className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-5 print:mt-1 print:gap-1">
             {batchTiles.map(({ Icon, value, unit, label }) => (
               <div
                 key={label}
-                className="flex flex-col items-center gap-1 rounded-md bg-white/70 p-3 text-center ring-1 ring-black/5"
+                className="flex flex-col items-center gap-1 rounded-md bg-white/70 p-3 text-center ring-1 ring-black/5 print:gap-0 print:bg-transparent print:p-1 print:ring-0"
               >
-                <Icon className="h-6 w-6 text-olive" />
-                <span className="font-serif text-xl font-semibold text-ink">
+                <Icon className="h-6 w-6 text-olive print:hidden" />
+                <span className="font-serif text-xl font-semibold text-ink print:text-sm">
                   {value}
                   <span className="ml-0.5 text-xs font-normal text-ink/50">{unit}</span>
                 </span>

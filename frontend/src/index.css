@@ -46,10 +46,20 @@ body {
 /* Printable recipe (RecipeDetailView's print-only block): forces a plain white page background
    rather than the app's cream theme — a browser's "print background colors" option is off by
    default, but body's background is set directly here (not via a utility class a reader could
-   be relying on), so it isn't left to that setting either way. */
+   be relying on), so it isn't left to that setting either way. The smaller root font-size is the
+   main space-saving lever: Tailwind v4's spacing scale (p-*, m-*, gap-*, space-y-*) and font
+   sizes are rem-based, so shrinking the root here scales nearly everything in the printed page
+   proportionally, on top of the handful of print:-prefixed overrides in RecipeDetailView.tsx/
+   NutritionPanel.tsx that trim a few disproportionately large screen-only values (the h1, the
+   nutrition tiles' icons) — see Design Decisions, "Printable recipe" for the actual numbers this
+   was checked against. */
 @media print {
   @page {
-    margin: 1.5cm;
+    margin: 1.2cm;
+  }
+
+  html {
+    font-size: 65%;
   }
 
   body {
