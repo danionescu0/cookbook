@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { BASE_URL } from "../api/client";
 import { useLanguage } from "../i18n/LanguageContext";
 import { isSectionHeader, stripSectionHeader } from "./recipeSections";
+import { scaleIngredientQuantity } from "./ingredientScaling";
 import { useSeoMeta } from "../seo/useSeoMeta";
 import { ImageSlider } from "./ImageSlider";
 import { NutritionPanel } from "./NutritionPanel";
@@ -75,11 +76,13 @@ export function RecipeDetailView({
     setPortions(baseServings);
   }, [recipe.id, baseServings]);
 
-  // Only the already-structured, already-numeric per-ingredient grams (and the nutrition totals
-  // in NutritionPanel) scale with the stepper. The ingredient's own free-text line ("500 g frozen
-  // mussels") deliberately does NOT — these are stored as plain strings, not amount+unit+name, so
-  // reliably rewriting the leading quantity of every phrasing (fractions, ranges, no quantity at
-  // all) needs a structured data model change that hasn't been done yet.
+  // Drives three independent things as the stepper moves: the per-ingredient grams annotation
+  // (already-structured, already-numeric — straightforward), the nutrition totals in
+  // NutritionPanel, and — via scaleIngredientQuantity — the leading quantity of each
+  // ingredient's own free-text line ("400 g lentils" -> "1200 g lentils" at ratio 3). That last
+  // one is pattern-matching on text, not a real amount/unit/name model, so it only catches the
+  // common "NUMBER unit ..." shapes (see ingredientScaling.ts); a line with no recognizable
+  // leading quantity is left exactly as written rather than guessed at.
   const portionRatio = baseServings && portions ? portions / baseServings : 1;
   // Constant regardless of the stepper — each portion is the same size; scaling up just means
   // making more of them. Shown next to the portions count as a "how big is one serving" cue.
@@ -231,7 +234,7 @@ export function RecipeDetailView({
                   <li key={index} className="flex gap-2 text-ink/90">
                     <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta" />
                     <span>
-                      {ingredient}
+                      {scaleIngredientQuantity(ingredient, portionRatio)}
                       {scaledGrams !== undefined && (
                         <span className="text-ink/50"> ({Math.round(scaledGrams)}g)</span>
                       )}

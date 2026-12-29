@@ -218,7 +218,7 @@ describe("RecipeDetail", () => {
     };
 
     it("shows the recipe's base portion count, per-portion weight, and per-ingredient weights", async () => {
-      mockedApi.getRecipe.mockResolvedValue(cake);
+      mockedApi.getRecipe.mockResolvedValue({ ...cake, ingredients: ["400 g flour", "100 g sugar"] });
       mockedApi.getNutrition.mockResolvedValue(nutritionWithServings);
 
       renderDetail();
@@ -227,12 +227,12 @@ describe("RecipeDetail", () => {
       const ingredientsSection = screen
         .getByRole("heading", { name: "Ingredients" })
         .closest("section");
-      expect(ingredientsSection?.textContent).toContain("flour (100g)");
-      expect(ingredientsSection?.textContent).toContain("sugar (50g)");
+      expect(ingredientsSection?.textContent).toContain("400 g flour (100g)");
+      expect(ingredientsSection?.textContent).toContain("100 g sugar (50g)");
     });
 
-    it("scales ingredient weights and adds a batch total when portions is increased, leaving per-serving figures untouched", async () => {
-      mockedApi.getRecipe.mockResolvedValue(cake);
+    it("scales both the ingredients' own quantities and their gram annotations, and adds a nutrition batch total, when portions is increased — leaving per-serving figures untouched", async () => {
+      mockedApi.getRecipe.mockResolvedValue({ ...cake, ingredients: ["400 g flour", "100 g sugar"] });
       mockedApi.getNutrition.mockResolvedValue(nutritionWithServings);
       const user = userEvent.setup();
 
@@ -246,8 +246,11 @@ describe("RecipeDetail", () => {
       const ingredientsSection = screen
         .getByRole("heading", { name: "Ingredients" })
         .closest("section");
-      expect(ingredientsSection?.textContent).toContain("flour (125g)");
-      expect(ingredientsSection?.textContent).toContain("sugar (63g)");
+      // Both the written quantity (400 -> 500, 100 -> 125) and the independently-computed gram
+      // annotation (100 -> 125, 50 -> 63) scale by the same 5/4 ratio — they no longer disagree
+      // the way they did before ingredientScaling.ts rewrote the leading quantity too.
+      expect(ingredientsSection?.textContent).toContain("500 g flour (125g)");
+      expect(ingredientsSection?.textContent).toContain("125 g sugar (63g)");
 
       // Per-serving nutrition tiles are unaffected by the stepper.
       expect(screen.getByText("Per serving")).toBeInTheDocument();
