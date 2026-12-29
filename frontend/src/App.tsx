@@ -290,7 +290,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-4 py-6 sm:px-6 print:p-0">
+      <main className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-4 py-6 sm:px-6 print:max-w-none print:p-0">
         <Routes>
           <Route path="/" element={<HomeRoute />} />
           <Route path="/recipes" element={<RecipeBrowser />} />

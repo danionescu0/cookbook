@@ -123,7 +123,7 @@ export function RecipeDetailView({
   })();
 
   return (
-    <article className="mx-auto max-w-3xl">
+    <article className="mx-auto max-w-3xl print:max-w-none">
       {isPublic && (
         <script type="application/ld+json">
           {JSON.stringify({
