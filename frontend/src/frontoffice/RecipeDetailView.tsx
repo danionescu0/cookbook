@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { BASE_URL } from "../api/client";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -60,6 +61,30 @@ export function RecipeDetailView({
   const gramsByIndex = new Map(
     (nutrition?.per_ingredient ?? []).map((item) => [item.index, item.estimated_grams])
   );
+
+  // How many portions the recipe's ingredients were originally sized for — the base the
+  // stepper below scales away from. Null until nutrition has been estimated (or forever, for a
+  // recipe nutrition couldn't make sense of), in which case the portions control doesn't render.
+  const baseServings = nutrition?.estimated_servings ?? null;
+  const [portions, setPortions] = useState<number | null>(baseServings);
+
+  // Resets the stepper to the recipe's own serving count whenever that becomes known (nutrition
+  // loads asynchronously, after this component's first render) or changes underneath the reader
+  // (navigating to a different recipe, or a nutrition recalculation landing a new estimate).
+  useEffect(() => {
+    setPortions(baseServings);
+  }, [recipe.id, baseServings]);
+
+  // Only the already-structured, already-numeric per-ingredient grams (and the nutrition totals
+  // in NutritionPanel) scale with the stepper. The ingredient's own free-text line ("500 g frozen
+  // mussels") deliberately does NOT — these are stored as plain strings, not amount+unit+name, so
+  // reliably rewriting the leading quantity of every phrasing (fractions, ranges, no quantity at
+  // all) needs a structured data model change that hasn't been done yet.
+  const portionRatio = baseServings && portions ? portions / baseServings : 1;
+  // Constant regardless of the stepper — each portion is the same size; scaling up just means
+  // making more of them. Shown next to the portions count as a "how big is one serving" cue.
+  const perPortionGrams =
+    nutrition?.total_grams && baseServings ? nutrition.total_grams / baseServings : null;
 
   return (
     <article className="mx-auto max-w-3xl">
@@ -158,6 +183,36 @@ export function RecipeDetailView({
             <h2 id="ingredients-heading" className="font-serif text-xl font-semibold text-ink">
               {t.detail.ingredients}
             </h2>
+            {portions !== null && (
+              <div className="mt-2 flex items-center gap-3">
+                <span className="text-sm text-ink/70">
+                  {perPortionGrams !== null
+                    ? t.detail.portionsWithWeight
+                        .replace("{count}", String(portions))
+                        .replace("{grams}", String(Math.round(perPortionGrams)))
+                    : t.detail.portions.replace("{count}", String(portions))}
+                </span>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setPortions((current) => Math.max(1, (current ?? 1) - 1))}
+                    disabled={portions <= 1}
+                    aria-label={t.detail.decreasePortions}
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-cream-card text-ink/70 ring-1 ring-black/10 transition-colors hover:text-terracotta focus-visible:outline disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPortions((current) => (current ?? 1) + 1)}
+                    aria-label={t.detail.increasePortions}
+                    className="flex h-6 w-6 items-center justify-center rounded-full bg-cream-card text-ink/70 ring-1 ring-black/10 transition-colors hover:text-terracotta focus-visible:outline"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            )}
             <ul className="mt-3 space-y-2">
               {recipe.ingredients.map((ingredient, index) => {
                 if (isSectionHeader(ingredient)) {
@@ -171,13 +226,14 @@ export function RecipeDetailView({
                   );
                 }
                 const grams = gramsByIndex.get(index);
+                const scaledGrams = grams !== undefined ? grams * portionRatio : undefined;
                 return (
                   <li key={index} className="flex gap-2 text-ink/90">
                     <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta" />
                     <span>
                       {ingredient}
-                      {grams !== undefined && (
-                        <span className="text-ink/50"> ({Math.round(grams)}g)</span>
+                      {scaledGrams !== undefined && (
+                        <span className="text-ink/50"> ({Math.round(scaledGrams)}g)</span>
                       )}
                     </span>
                   </li>
@@ -234,7 +290,7 @@ export function RecipeDetailView({
         </section>
       )}
 
-      {nutrition && <NutritionPanel nutrition={nutrition} />}
+      {nutrition && <NutritionPanel nutrition={nutrition} portions={portions} />}
 
       {recipe.source_url && (
         <p className="mt-8 border-t border-black/10 pt-4 text-sm">

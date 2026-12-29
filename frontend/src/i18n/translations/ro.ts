@@ -243,6 +243,10 @@ const ro: Translation = {
     nextPhoto: "Fotografia următoare",
     photoCount: "{current} din {total}",
     sourceLink: "Vezi rețeta originală pe {domain} ↗",
+    portions: "Porții: {count}",
+    portionsWithWeight: "Porții: {count} ({grams}g)",
+    decreasePortions: "Scade numărul de porții",
+    increasePortions: "Crește numărul de porții",
   },
   backoffice: {
     accessDenied: "Nu ai acces la această pagină.",
@@ -474,6 +478,7 @@ const ro: Translation = {
     perServing: "Per porție",
     wholeRecipe: "Rețeta întreagă",
     estimateNote: "estimat din cantitățile de ingrediente",
+    totalForPortions: "Total pentru {count} porții",
   },
   terms: {
     version: "2026-07-31",

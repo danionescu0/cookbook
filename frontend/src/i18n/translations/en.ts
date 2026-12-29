@@ -241,6 +241,10 @@ const en = {
     nextPhoto: "Next photo",
     photoCount: "{current} of {total}",
     sourceLink: "View original recipe on {domain} ↗",
+    portions: "Portions: {count}",
+    portionsWithWeight: "Portions: {count} ({grams}g)",
+    decreasePortions: "Decrease portions",
+    increasePortions: "Increase portions",
   },
   backoffice: {
     accessDenied: "You don't have access to this page.",
@@ -471,6 +475,7 @@ const en = {
     perServing: "Per serving",
     wholeRecipe: "Whole recipe",
     estimateNote: "estimated from ingredient quantities",
+    totalForPortions: "Total for {count} portions",
   },
   terms: {
     // Bumped alongside api/app/routers/auth.py's TERMS_VERSION whenever this text changes

@@ -179,6 +179,30 @@ describe("PublicRecipeDetail", () => {
     expect(data.nutrition).toBeUndefined();
   });
 
+  it("shows the portions stepper for a logged-out visitor and lets it rescale the nutrition totals", async () => {
+    mockedApi.getRecipe.mockResolvedValue(lemonTart);
+    mockedApi.getNutrition.mockResolvedValue({
+      status: "done",
+      error: null,
+      estimated_servings: 8,
+      total_grams: 960,
+      totals: { calories: 2160, protein_g: 24, carbs_g: 280, sugars_g: 200, fat_g: 96 },
+      per_serving: { calories: 270, protein_g: 3, carbs_g: 35, sugars_g: 25, fat_g: 12 },
+      per_ingredient: [],
+    });
+    const user = userEvent.setup();
+
+    renderAt("/en/recipes/1-lemon-tart");
+
+    expect(await screen.findByText("Portions: 8 (120g)")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Increase portions" }));
+
+    expect(await screen.findByText("Portions: 9 (120g)")).toBeInTheDocument();
+    expect(screen.getByText("Serves ~9")).toBeInTheDocument();
+    expect(screen.getByText("Total for 9 portions")).toBeInTheDocument();
+  });
+
   it("opens the send-to-a-friend dialog with the permanent public link, no sign-up needed", async () => {
     mockedApi.getRecipe.mockResolvedValue(lemonTart);
     const user = userEvent.setup();

@@ -6,7 +6,7 @@ import { RecipeDetail } from "../frontoffice/RecipeDetail";
 import { AuthProvider, AUTH_STORAGE_KEY } from "../auth/AuthContext";
 import { LanguageProvider } from "../i18n/LanguageContext";
 import { api } from "../api/client";
-import type { Recipe } from "../types";
+import type { Nutrition, Recipe } from "../types";
 
 vi.mock("../api/client", () => ({
   api: {
@@ -201,5 +201,87 @@ describe("RecipeDetail", () => {
     expect(screen.getByText("1")).toBeInTheDocument();
     expect(screen.getByText("2")).toBeInTheDocument();
     expect(screen.queryByText("3")).not.toBeInTheDocument();
+  });
+
+  describe("portions stepper", () => {
+    const nutritionWithServings: Nutrition = {
+      status: "done",
+      error: null,
+      estimated_servings: 4,
+      total_grams: 600,
+      totals: { calories: 800, protein_g: 40, carbs_g: 100, sugars_g: 20, fat_g: 24 },
+      per_serving: { calories: 200, protein_g: 10, carbs_g: 25, sugars_g: 5, fat_g: 6 },
+      per_ingredient: [
+        { index: 0, estimated_grams: 100, grams_source: "claude_estimate" },
+        { index: 1, estimated_grams: 50, grams_source: "claude_estimate" },
+      ],
+    };
+
+    it("shows the recipe's base portion count, per-portion weight, and per-ingredient weights", async () => {
+      mockedApi.getRecipe.mockResolvedValue(cake);
+      mockedApi.getNutrition.mockResolvedValue(nutritionWithServings);
+
+      renderDetail();
+
+      expect(await screen.findByText("Portions: 4 (150g)")).toBeInTheDocument();
+      const ingredientsSection = screen
+        .getByRole("heading", { name: "Ingredients" })
+        .closest("section");
+      expect(ingredientsSection?.textContent).toContain("flour (100g)");
+      expect(ingredientsSection?.textContent).toContain("sugar (50g)");
+    });
+
+    it("scales ingredient weights and adds a batch total when portions is increased, leaving per-serving figures untouched", async () => {
+      mockedApi.getRecipe.mockResolvedValue(cake);
+      mockedApi.getNutrition.mockResolvedValue(nutritionWithServings);
+      const user = userEvent.setup();
+
+      renderDetail();
+      await screen.findByText("Portions: 4 (150g)");
+
+      await user.click(screen.getByRole("button", { name: "Increase portions" }));
+
+      // Per-portion weight is constant; only the count changes.
+      expect(await screen.findByText("Portions: 5 (150g)")).toBeInTheDocument();
+      const ingredientsSection = screen
+        .getByRole("heading", { name: "Ingredients" })
+        .closest("section");
+      expect(ingredientsSection?.textContent).toContain("flour (125g)");
+      expect(ingredientsSection?.textContent).toContain("sugar (63g)");
+
+      // Per-serving nutrition tiles are unaffected by the stepper.
+      expect(screen.getByText("Per serving")).toBeInTheDocument();
+      expect(screen.getByText("200")).toBeInTheDocument(); // per-serving calories
+
+      // Whole-batch figures scale with the new portion count.
+      expect(screen.getByText("Serves ~5")).toBeInTheDocument();
+      expect(screen.getByText("~750 g total")).toBeInTheDocument();
+      expect(screen.getByText("Total for 5 portions")).toBeInTheDocument();
+      expect(screen.getByText("1000")).toBeInTheDocument(); // batch total calories
+    });
+
+    it("doesn't let portions drop below 1", async () => {
+      mockedApi.getRecipe.mockResolvedValue(cake);
+      mockedApi.getNutrition.mockResolvedValue({ ...nutritionWithServings, estimated_servings: 1 });
+
+      renderDetail();
+
+      await screen.findByText("Portions: 1 (600g)");
+      expect(screen.getByRole("button", { name: "Decrease portions" })).toBeDisabled();
+    });
+
+    it("doesn't show the portions control when there's no servings estimate", async () => {
+      mockedApi.getRecipe.mockResolvedValue(cake);
+      mockedApi.getNutrition.mockResolvedValue({
+        ...nutritionWithServings,
+        estimated_servings: null,
+        per_serving: null,
+      });
+
+      renderDetail();
+
+      await screen.findByRole("heading", { name: "Cake" });
+      expect(screen.queryByText(/^Portions:/)).not.toBeInTheDocument();
+    });
   });
 });
