@@ -18,9 +18,9 @@ describe("scaleIngredientQuantity", () => {
     );
   });
 
-  it("rounds to at most 2 decimal places with no trailing zeros", () => {
-    expect(scaleIngredientQuantity("1 carrot, sliced", 1.25)).toBe("1.25 carrot, sliced");
-    expect(scaleIngredientQuantity("1 egg", 1 / 3)).toBe("0.33 egg");
+  it("rounds to a single decimal place", () => {
+    expect(scaleIngredientQuantity("1 carrot, sliced", 1.25)).toBe("1.3 carrot, sliced");
+    expect(scaleIngredientQuantity("1 egg", 1 / 3)).toBe("0.3 egg");
   });
 
   it("scales a bare unicode vulgar fraction", () => {

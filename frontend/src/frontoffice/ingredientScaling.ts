@@ -41,12 +41,11 @@ function toNumber(raw: string): number {
 }
 
 // Collapses to a plain integer when the result lands on (or within float noise of) one, and
-// otherwise keeps at most 2 decimal places with no trailing zeros — "500", "1.5", "0.33", never
-// "500.00" or "1.50".
+// otherwise keeps a single decimal place — "500", "1.5", "0.3", never "500.0" or "1.25".
 function formatScaledNumber(value: number): string {
-  const rounded = Math.round(value * 100) / 100;
+  const rounded = Math.round(value * 10) / 10;
   if (Number.isInteger(rounded)) return String(rounded);
-  return rounded.toFixed(2).replace(/0$/, "").replace(/\.$/, "");
+  return rounded.toFixed(1);
 }
 
 export function scaleIngredientQuantity(text: string, ratio: number): string {
