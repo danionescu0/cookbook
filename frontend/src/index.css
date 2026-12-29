@@ -42,3 +42,17 @@ body {
     animation: none !important;
   }
 }
+
+/* Printable recipe (RecipeDetailView's print-only block): forces a plain white page background
+   rather than the app's cream theme — a browser's "print background colors" option is off by
+   default, but body's background is set directly here (not via a utility class a reader could
+   be relying on), so it isn't left to that setting either way. */
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  body {
+    background: #fff;
+  }
+}

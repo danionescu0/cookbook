@@ -247,6 +247,8 @@ const ro: Translation = {
     portionsWithWeight: "Porții: {count} ({grams}g)",
     decreasePortions: "Scade numărul de porții",
     increasePortions: "Crește numărul de porții",
+    print: "Printează rețeta",
+    printUrlLabel: "Scanează codul sau accesează rețeta online:",
   },
   backoffice: {
     accessDenied: "Nu ai acces la această pagină.",

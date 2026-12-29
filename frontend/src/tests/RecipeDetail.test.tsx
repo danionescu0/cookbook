@@ -203,6 +203,43 @@ describe("RecipeDetail", () => {
     expect(screen.queryByText("3")).not.toBeInTheDocument();
   });
 
+  describe("printing", () => {
+    it("triggers the browser's print dialog from the print button", async () => {
+      mockedApi.getRecipe.mockResolvedValue(cake);
+      const printSpy = vi.fn();
+      window.print = printSpy;
+      const user = userEvent.setup();
+
+      renderDetail();
+      await screen.findByRole("heading", { name: "Cake" });
+
+      await user.click(screen.getByRole("button", { name: "Print recipe" }));
+
+      expect(printSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it("shows a QR code and the canonical URL for a public recipe", async () => {
+      mockedApi.getRecipe.mockResolvedValue({ ...cake, is_shared: true });
+
+      renderDetail();
+      await screen.findByRole("heading", { name: "Cake" });
+
+      const canonical = `${window.location.origin}/en/recipes/1-cake`;
+      expect(screen.getByText("Scan or visit this recipe online:")).toBeInTheDocument();
+      expect(screen.getByText(canonical)).toBeInTheDocument();
+      expect(screen.getByRole("img", { name: canonical })).toBeInTheDocument();
+    });
+
+    it("doesn't show a QR code/URL for a private recipe", async () => {
+      mockedApi.getRecipe.mockResolvedValue(cake); // is_shared: false in the shared fixture
+
+      renderDetail();
+      await screen.findByRole("heading", { name: "Cake" });
+
+      expect(screen.queryByText(/Scan or visit/)).not.toBeInTheDocument();
+    });
+  });
+
   describe("portions stepper", () => {
     const nutritionWithServings: Nutrition = {
       status: "done",

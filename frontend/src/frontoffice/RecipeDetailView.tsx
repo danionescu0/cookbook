@@ -7,6 +7,7 @@ import { scaleIngredientQuantity } from "./ingredientScaling";
 import { useSeoMeta } from "../seo/useSeoMeta";
 import { ImageSlider } from "./ImageSlider";
 import { NutritionPanel } from "./NutritionPanel";
+import { QrCode } from "./QrCode";
 import { hostnameOf } from "../ui/hostnameOf";
 import type { Nutrition, Recipe } from "../types";
 
@@ -88,6 +89,38 @@ export function RecipeDetailView({
   // making more of them. Shown next to the portions count as a "how big is one serving" cue.
   const perPortionGrams =
     nutrition?.total_grams && baseServings ? nutrition.total_grams / baseServings : null;
+  const portionsLabel =
+    portions === null
+      ? null
+      : perPortionGrams !== null
+        ? t.detail.portionsWithWeight
+            .replace("{count}", String(portions))
+            .replace("{grams}", String(Math.round(perPortionGrams)))
+        : t.detail.portions.replace("{count}", String(portions));
+
+  // Computed once and shared by the ingredients <ul> below: the plain-string scaling/section-
+  // header logic doesn't need to be inlined at the call site.
+  const ingredientLines = recipe.ingredients.map((ingredient, index) => {
+    if (isSectionHeader(ingredient)) {
+      return { type: "header" as const, text: stripSectionHeader(ingredient) };
+    }
+    const grams = gramsByIndex.get(index);
+    return {
+      type: "ingredient" as const,
+      text: scaleIngredientQuantity(ingredient, portionRatio),
+      grams: grams !== undefined ? grams * portionRatio : undefined,
+    };
+  });
+  const stepLines = (() => {
+    let stepNumber = 0;
+    return recipe.steps.map((step) => {
+      if (isSectionHeader(step)) {
+        return { type: "header" as const, text: stripSectionHeader(step) };
+      }
+      stepNumber += 1;
+      return { type: "step" as const, number: stepNumber, text: step };
+    });
+  })();
 
   return (
     <article className="mx-auto max-w-3xl">
@@ -125,7 +158,7 @@ export function RecipeDetailView({
         </script>
       )}
 
-      <Link to={backTo} className="text-sm text-terracotta hover:underline">
+      <Link to={backTo} className="text-sm text-terracotta hover:underline print:hidden">
         {t.detail.back}
       </Link>
 
@@ -137,7 +170,7 @@ export function RecipeDetailView({
             onClick={onToggleFavorite}
             aria-pressed={isFavorited}
             className={
-              "flex h-9 w-9 items-center justify-center rounded-full text-xl ring-1 ring-black/5 transition-colors " +
+              "flex h-9 w-9 items-center justify-center rounded-full text-xl ring-1 ring-black/5 transition-colors print:hidden " +
               (isFavorited
                 ? "bg-terracotta text-white"
                 : "bg-cream-card text-ink/60 hover:text-terracotta")
@@ -154,7 +187,7 @@ export function RecipeDetailView({
             type="button"
             onClick={onSend}
             aria-label={t.sharing.sendAction}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-cream-card text-ink/60 ring-1 ring-black/5 transition-colors hover:text-terracotta"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-cream-card text-ink/60 ring-1 ring-black/5 transition-colors hover:text-terracotta print:hidden"
           >
             <svg
               viewBox="0 0 24 24"
@@ -174,9 +207,33 @@ export function RecipeDetailView({
             </svg>
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => window.print()}
+          aria-label={t.detail.print}
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-cream-card text-ink/60 ring-1 ring-black/5 transition-colors hover:text-terracotta print:hidden"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-4 w-4"
+            aria-hidden="true"
+          >
+            <polyline points="6 9 6 2 18 2 18 9" />
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+          </svg>
+        </button>
       </div>
 
-      <ImageSlider images={recipe.images} alt={recipe.title} />
+      {/* No pictures in a printout — see Design Decisions, "Printable recipe". */}
+      <div className="print:hidden">
+        <ImageSlider images={recipe.images} alt={recipe.title} />
+      </div>
 
       {recipe.description && <p className="mt-4 text-lg text-ink/80">{recipe.description}</p>}
 
@@ -186,20 +243,14 @@ export function RecipeDetailView({
             <h2 id="ingredients-heading" className="font-serif text-xl font-semibold text-ink">
               {t.detail.ingredients}
             </h2>
-            {portions !== null && (
+            {portionsLabel !== null && (
               <div className="mt-2 flex items-center gap-3">
-                <span className="text-sm text-ink/70">
-                  {perPortionGrams !== null
-                    ? t.detail.portionsWithWeight
-                        .replace("{count}", String(portions))
-                        .replace("{grams}", String(Math.round(perPortionGrams)))
-                    : t.detail.portions.replace("{count}", String(portions))}
-                </span>
-                <div className="flex items-center gap-1">
+                <span className="text-sm text-ink/70">{portionsLabel}</span>
+                <div className="flex items-center gap-1 print:hidden">
                   <button
                     type="button"
                     onClick={() => setPortions((current) => Math.max(1, (current ?? 1) - 1))}
-                    disabled={portions <= 1}
+                    disabled={(portions ?? 1) <= 1}
                     aria-label={t.detail.decreasePortions}
                     className="flex h-6 w-6 items-center justify-center rounded-full bg-cream-card text-ink/70 ring-1 ring-black/10 transition-colors hover:text-terracotta focus-visible:outline disabled:cursor-not-allowed disabled:opacity-40"
                   >
@@ -217,31 +268,23 @@ export function RecipeDetailView({
               </div>
             )}
             <ul className="mt-3 space-y-2">
-              {recipe.ingredients.map((ingredient, index) => {
-                if (isSectionHeader(ingredient)) {
-                  return (
-                    <li
-                      key={index}
-                      className="mt-4 font-serif font-semibold text-ink first:mt-0"
-                    >
-                      {stripSectionHeader(ingredient)}
-                    </li>
-                  );
-                }
-                const grams = gramsByIndex.get(index);
-                const scaledGrams = grams !== undefined ? grams * portionRatio : undefined;
-                return (
+              {ingredientLines.map((line, index) =>
+                line.type === "header" ? (
+                  <li key={index} className="mt-4 font-serif font-semibold text-ink first:mt-0">
+                    {line.text}
+                  </li>
+                ) : (
                   <li key={index} className="flex gap-2 text-ink/90">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta" />
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-terracotta print:hidden" />
                     <span>
-                      {scaleIngredientQuantity(ingredient, portionRatio)}
-                      {scaledGrams !== undefined && (
-                        <span className="text-ink/50"> ({Math.round(scaledGrams)}g)</span>
+                      {line.text}
+                      {line.grams !== undefined && (
+                        <span className="text-ink/50"> ({Math.round(line.grams)}g)</span>
                       )}
                     </span>
                   </li>
-                );
-              })}
+                )
+              )}
             </ul>
           </section>
         )}
@@ -252,34 +295,30 @@ export function RecipeDetailView({
               {t.detail.steps}
             </h2>
             <ol className="mt-3 space-y-4">
-              {(() => {
-                let stepNumber = 0;
-                return recipe.steps.map((step, index) => {
-                  if (isSectionHeader(step)) {
-                    return (
-                      <li key={index} className="mt-2 font-serif font-semibold text-ink first:mt-0">
-                        {stripSectionHeader(step)}
-                      </li>
-                    );
-                  }
-                  stepNumber += 1;
-                  return (
-                    <li key={index} className="flex gap-3">
-                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-terracotta text-sm font-semibold text-white">
-                        {stepNumber}
-                      </span>
-                      <span className="text-ink/90">{step}</span>
-                    </li>
-                  );
-                });
-              })()}
+              {stepLines.map((line, index) =>
+                line.type === "header" ? (
+                  <li key={index} className="mt-2 font-serif font-semibold text-ink first:mt-0">
+                    {line.text}
+                  </li>
+                ) : (
+                  <li key={index} className="flex gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-terracotta text-sm font-semibold text-white print:bg-transparent print:text-ink">
+                      {line.number}
+                    </span>
+                    <span className="text-ink/90">{line.text}</span>
+                  </li>
+                )
+              )}
             </ol>
           </section>
         )}
       </div>
 
       {recipe.tips.length > 0 && (
-        <section aria-labelledby="tips-heading" className="mt-8 rounded-lg bg-olive-light p-4">
+        <section
+          aria-labelledby="tips-heading"
+          className="mt-8 rounded-lg bg-olive-light p-4 print:bg-transparent print:p-0"
+        >
           <h2 id="tips-heading" className="font-serif text-xl font-semibold text-ink">
             {t.detail.tips}
           </h2>
@@ -296,7 +335,7 @@ export function RecipeDetailView({
       {nutrition && <NutritionPanel nutrition={nutrition} portions={portions} />}
 
       {recipe.source_url && (
-        <p className="mt-8 border-t border-black/10 pt-4 text-sm">
+        <p className="mt-8 border-t border-black/10 pt-4 text-sm print:hidden">
           <a
             href={recipe.source_url}
             target="_blank"
@@ -306,6 +345,19 @@ export function RecipeDetailView({
             {t.detail.sourceLink.replace("{domain}", hostnameOf(recipe.source_url))}
           </a>
         </p>
+      )}
+
+      {/* Print-only, and purely additive (nothing else in the page says this) — a printed page
+          has no address bar, so this is the only way a reader gets back to the live, scalable
+          version. Omitted for a private recipe: there's no public URL to point a QR code at. */}
+      {isPublic && seo.canonical && (
+        <div className="mt-8 hidden items-center gap-3 border-t border-ink/20 pt-3 print:flex">
+          <QrCode value={seo.canonical} size={72} />
+          <div className="text-xs text-ink/70">
+            <p>{t.detail.printUrlLabel}</p>
+            <p className="break-all font-mono">{seo.canonical}</p>
+          </div>
+        </div>
       )}
     </article>
   );

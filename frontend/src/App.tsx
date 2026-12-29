@@ -239,7 +239,7 @@ export function App() {
 
   return (
     <div className="flex min-h-screen flex-col bg-cream text-ink">
-      <header className="border-b border-olive-light bg-cream-card">
+      <header className="border-b border-olive-light bg-cream-card print:hidden">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-y-2 px-4 py-4 sm:px-6">
           {/* Points at the language-prefixed home path (not bare "/") so the site's own internal
               link graph agrees with LandingPage's declared canonical — every page links here, so
@@ -290,7 +290,7 @@ export function App() {
         </div>
       </header>
 
-      <main className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-4 py-6 sm:px-6">
+      <main className="mx-auto w-full min-w-0 max-w-5xl flex-1 px-4 py-6 sm:px-6 print:p-0">
         <Routes>
           <Route path="/" element={<HomeRoute />} />
           <Route path="/recipes" element={<RecipeBrowser />} />
@@ -373,7 +373,7 @@ export function App() {
         </Routes>
       </main>
 
-      <footer className="border-t border-olive-light bg-cream-card py-4 text-center text-xs text-ink/50">
+      <footer className="border-t border-olive-light bg-cream-card py-4 text-center text-xs text-ink/50 print:hidden">
         <Link to="/terms" className="hover:text-ink hover:underline">
           {t.terms.navLink}
         </Link>

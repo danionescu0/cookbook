@@ -203,6 +203,18 @@ describe("PublicRecipeDetail", () => {
     expect(screen.getByText("Total for 9 portions")).toBeInTheDocument();
   });
 
+  it("shows a print button and a QR code with the canonical URL, for a logged-out visitor", async () => {
+    mockedApi.getRecipe.mockResolvedValue(lemonTart);
+
+    renderAt("/en/recipes/1-lemon-tart");
+
+    const canonical = `${window.location.origin}/en/recipes/1-lemon-tart`;
+    expect(await screen.findByRole("button", { name: "Print recipe" })).toBeInTheDocument();
+    expect(screen.getByText("Scan or visit this recipe online:")).toBeInTheDocument();
+    expect(screen.getByText(canonical)).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: canonical })).toBeInTheDocument();
+  });
+
   it("opens the send-to-a-friend dialog with the permanent public link, no sign-up needed", async () => {
     mockedApi.getRecipe.mockResolvedValue(lemonTart);
     const user = userEvent.setup();

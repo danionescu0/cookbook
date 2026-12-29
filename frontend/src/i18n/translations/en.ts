@@ -245,6 +245,8 @@ const en = {
     portionsWithWeight: "Portions: {count} ({grams}g)",
     decreasePortions: "Decrease portions",
     increasePortions: "Increase portions",
+    print: "Print recipe",
+    printUrlLabel: "Scan or visit this recipe online:",
   },
   backoffice: {
     accessDenied: "You don't have access to this page.",
